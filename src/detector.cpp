@@ -168,16 +168,12 @@ vector<Detection> detectDefects(
 
     // Difference
     Mat diff;
-    absdiff(temp_image, test_image, diff);
-
-    // Threshold
-    Mat binary;
-    threshold(diff, binary, 40, 255, THRESH_BINARY);
+    absdiff(tempCopper, testCopper, diff);
 
     // Morphological Opening
     Mat kernel = getStructuringElement(MORPH_ELLIPSE, Size(3, 3));
     Mat dst;
-    morphologyEx(binary, dst, MORPH_OPEN, kernel);
+    morphologyEx(diff, dst, MORPH_OPEN, kernel);
 
     // Find Contours
     vector<vector<Point>> contours;
@@ -197,7 +193,7 @@ vector<Detection> detectDefects(
         
         Rect box = boundingRect(contours[i]);
 
-        Mat defectMask = Mat::zeros(binary.size(), CV_8UC1);
+        Mat defectMask = Mat::zeros(diff.size(), CV_8UC1);
 
         drawContours(
             defectMask,
@@ -208,7 +204,7 @@ vector<Detection> detectDefects(
         );
 
         // Restrict the defect mask to the binary image
-        bitwise_and(defectMask, binary, defectMask);
+        bitwise_and(defectMask, diff, defectMask);
 
         // Classify the defect based on the extracted regions
         string type = classifyDefect(
